@@ -1,38 +1,5 @@
 [
   {
-    "id": "editor-test-entry",
-    "title": "Editor test: Say less, land more",
-    "summary": "GitHub version.",
-    "tags": [
-      "testing",
-      "delivery"
-    ],
-    "updated": "2026-12-29",
-    "blocks": [
-      {
-        "type": "bullets",
-        "items": [
-          "Cut the second example.",
-          "Stop when the point has landed."
-        ]
-      },
-      {
-        "type": "notes",
-        "text": "Written in the editor and safe to delete."
-      },
-      {
-        "type": "quote",
-        "text": "Say it once, well.",
-        "source": "Test"
-      },
-      {
-        "type": "callout",
-        "tone": "tip",
-        "text": "The preview is the real card component."
-      }
-    ]
-  },
-  {
     "id": "one-sentence-first",
     "title": "Say it in one sentence first",
     "summary": "If the point will not fit in a sentence, the talk is not ready yet.",
