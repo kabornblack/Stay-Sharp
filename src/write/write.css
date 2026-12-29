@@ -100,7 +100,9 @@
 .login {
   display: grid;
   gap: 1rem;
-  max-width: 24rem;
+  max-width: 20rem;
+  /* Centred, and sitting in the upper middle of the viewport. */
+  margin: clamp(2rem, 14vh, 9rem) auto 0;
 }
 
 .waking progress {
