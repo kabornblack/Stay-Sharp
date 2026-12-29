@@ -4,7 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>Findings &amp; notes</title>
+    <title>Findings &amp; notes — speaking clearly and shaping ideas</title>
+    <meta
+      name="description"
+      content="Short notes on speaking clearly and shaping ideas. Open whatever is useful to you."
+    />
+    <meta property="og:title" content="Findings &amp; notes" />
+    <meta
+      property="og:description"
+      content="Short notes on speaking clearly and shaping ideas. Open whatever is useful to you."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f5f0e6" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
       // Runs before first paint so the page never flashes the wrong theme.
       ;(function () {
@@ -15,7 +29,16 @@
         if (theme !== 'light' && theme !== 'dark') {
           theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         }
-        document.documentElement.setAttribute('data-theme', theme)
+        var root = document.documentElement
+        root.setAttribute('data-theme', theme)
+
+        // Keep the browser chrome colour (the page background) in step with the toggle.
+        var meta = document.querySelector('meta[name="theme-color"]')
+        function paintChrome() {
+          meta.content = root.getAttribute('data-theme') === 'dark' ? '#14181f' : '#f5f0e6'
+        }
+        paintChrome()
+        new MutationObserver(paintChrome).observe(root, { attributeFilter: ['data-theme'] })
       })()
     </script>
   </head>
