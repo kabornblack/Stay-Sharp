@@ -86,7 +86,7 @@ All bodies are JSON. `scope` is `public` or `private`.
 | `POST /api/entries?scope=` `{ "entry": {...}, "baseSha": "..." }` | yes | 201 created, 200 updated, with the new `sha`; `commit` is null if nothing changed |
 | `DELETE /api/entries/:id?scope=&baseSha=` | yes | `{ "commit": "...", "sha": "..." }`, 404 if no such id. `baseSha` may be in a JSON body instead |
 
-Errors are `{ "error": "..." }`. 400 is a validation failure (nothing is committed), 409 means the file changed on GitHub since `baseSha` was read (nothing is merged or retried), 502 means GitHub refused or could not be reached.
+Errors are `{ "error": "..." }`. 400 is a validation failure (nothing is committed), 409 means the file changed on GitHub since `baseSha` was read (nothing is merged or retried), 502 means GitHub refused or could not be reached (if the token cannot write to the repo, the message says so and names the repo).
 
 ### curl examples
 
