@@ -1,0 +1,17 @@
+{
+  "name": "stay-sharp-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0 <25"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "hash-password": "node scripts/hash-password.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0"
+  }
+}

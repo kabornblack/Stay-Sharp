@@ -4,3 +4,9 @@ dist/
 
 # Private, dev-only content. Never commit.
 src/content/private.local.json
+
+# Secrets. This repo is public.
+.env
+.env.*
+!.env.example
+*.local.json

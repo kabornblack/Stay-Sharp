@@ -1,0 +1,26 @@
+#!/bin/sh
+# Blocks secrets and private files from being committed. This repo is public.
+# Enable once per clone: git config core.hooksPath .githooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+blocked=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRT |
+  grep -iE '(^|/)\.env(\..+)?$|\.local\.json$' |
+  grep -vE '(^|/)\.env\.example$')
+
+# Search the staged content, listing file names only so a secret is never printed.
+leaks=$(git diff --cached --name-only -z --diff-filter=ACMRT |
+  xargs -0 -r git --literal-pathspecs grep --cached -IlE \
+    -e 'github_pat_[A-Za-z0-9_]{22,}' \
+    -e 'gh[pousr]_[A-Za-z0-9]{36,}' \
+    -e 'scrypt\$[A-Za-z0-9_-]{16,}\$[A-Za-z0-9_-]{40,}' \
+    -e '(GITHUB_TOKEN|SESSION_SECRET|ADMIN_PASSWORD_HASH)=[A-Za-z0-9_$-]{16,}' \
+    -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' \
+    -e 'AKIA[0-9A-Z]{16}' \
+    --)
+
+[ -z "$blocked$leaks" ] && exit 0
+
+echo "pre-commit: commit aborted." >&2
+[ -n "$blocked" ] && printf 'These files must never be committed:\n%s\n' "$blocked" >&2
+[ -n "$leaks" ] && printf 'These files contain something that looks like a secret:\n%s\n' "$leaks" >&2
+exit 1

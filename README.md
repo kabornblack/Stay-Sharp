@@ -14,6 +14,16 @@ npm run build    # validate, type-check and build to dist/
 npm run preview  # serve the production build
 ```
 
+## After cloning
+
+This repo is public. Turn on the hook that blocks commits containing secrets or private files:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+The publishing API lives in [server/](server/README.md).
+
 ## Editing content
 
 Public entries live in `src/content/entries.json`. The shape is defined in `src/types.ts` and checked by `src/content/schema.ts`. Give each entry a unique kebab-case `id`.
