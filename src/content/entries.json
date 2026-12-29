@@ -1,33 +1,5 @@
 [
   {
-    "id": "pauses-do-work",
-    "title": "Let the pause do some work",
-    "summary": "Silence feels long to the speaker and useful to the listener.",
-    "tags": [
-      "delivery"
-    ],
-    "updated": "2026-12-29",
-    "blocks": [
-      {
-        "type": "bullets",
-        "items": [
-          "Pause before an important line so people look up.",
-          "Pause after it so they can absorb it.",
-          "Take one full breath between major sections."
-        ]
-      },
-      {
-        "type": "quote",
-        "text": "The room needs a moment to catch up with you. Give it one.",
-        "source": "Placeholder note to self"
-      },
-      {
-        "type": "notes",
-        "text": "Filler words usually show up where a pause wants to be. Trying to ban \"um\" rarely helps me; planning where to stop does."
-      }
-    ]
-  },
-  {
     "id": "open-with-the-problem",
     "title": "Open with the problem, not your biography",
     "summary": "A simple four-step opening that earns attention early.",
