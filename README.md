@@ -24,6 +24,19 @@ git config core.hooksPath .githooks
 
 The publishing API lives in [server/](server/README.md).
 
+## The editor
+
+`#/write` is a password-protected editor that publishes through the [API](server/README.md). Nothing on the public page links to it.
+
+It needs `VITE_API_URL`, the address of the API, **when the site is built**:
+
+- Locally: copy `.env.example` to `.env.local` and set `VITE_API_URL=http://localhost:3000`, then add `http://localhost:5173` to the server's `ALLOWED_ORIGINS`.
+- On Render: add `VITE_API_URL` to the **static site's** environment variables and redeploy it. Add the static site's origin to the API's `ALLOWED_ORIGINS`.
+
+The session is an HttpOnly cookie. If the site and the API are on different domains, browsers that block third-party cookies (Safari on iPhone does by default) cannot stay logged in. Two `onrender.com` addresses count as different domains. To avoid it, add a **Rewrite** rule to the static site from `/api/*` to `https://<your-api>.onrender.com/api/*`, and set `VITE_API_URL=/`.
+
+Unsaved work is kept in the browser's `localStorage` until it is saved or discarded.
+
 ## Editing content
 
 Public entries live in `src/content/entries.json`. The shape is defined in `src/types.ts` and checked by `src/content/schema.ts`. Give each entry a unique kebab-case `id`.

@@ -82,10 +82,36 @@ All bodies are JSON. `scope` is `public` or `private`.
 | `POST /api/login` `{ "password": "..." }` | no | Sets the session cookie. 401 on failure, 429 after 5 failures in 15 minutes |
 | `POST /api/logout` | no | Clears the cookie |
 | `GET /api/me` | no | `{ "authenticated": true or false }` |
-| `GET /api/entries?scope=` | yes | `{ "entries": [...] }` |
-| `POST /api/entries?scope=` one entry | yes | 201 created, 200 updated; `commit` is null if nothing changed |
-| `DELETE /api/entries/:id?scope=` | yes | `{ "commit": "..." }`, 404 if no such id |
+| `GET /api/entries?scope=` | yes | `{ "entries": [...], "sha": "..." }`, where `sha` is the file's blob sha |
+| `POST /api/entries?scope=` `{ "entry": {...}, "baseSha": "..." }` | yes | 201 created, 200 updated, with the new `sha`; `commit` is null if nothing changed |
+| `DELETE /api/entries/:id?scope=&baseSha=` | yes | `{ "commit": "...", "sha": "..." }`, 404 if no such id. `baseSha` may be in a JSON body instead |
 
-Errors are `{ "error": "..." }`. 400 is a validation failure (nothing is committed), 409 means the file changed on GitHub while saving, 502 means GitHub refused or could not be reached.
+Errors are `{ "error": "..." }`. 400 is a validation failure (nothing is committed), 409 means the file changed on GitHub since `baseSha` was read (nothing is merged or retried), 502 means GitHub refused or could not be reached.
+
+### curl examples
+
+```sh
+API=http://localhost:3000
+read -rs PASSWORD   # typed, so it stays out of shell history
+printf '{"password":"%s"}' "$PASSWORD" |
+  curl -c cookies.txt -H 'Content-Type: application/json' --data-binary @- $API/api/login
+
+# Note the "sha" in the response: every write needs it as baseSha.
+curl -b cookies.txt "$API/api/entries?scope=public"
+SHA=<sha from that response>
+
+curl -b cookies.txt -H 'Content-Type: application/json' "$API/api/entries?scope=public" -d '{
+  "baseSha": "'"$SHA"'",
+  "entry": {
+    "id": "example", "title": "Example", "summary": "A test entry.", "tags": [],
+    "updated": "2026-01-01", "blocks": [{ "type": "notes", "text": "Hello." }]
+  }
+}'
+
+# The write returned a new sha; use that one for the next change.
+curl -b cookies.txt -X DELETE "$API/api/entries/example?scope=public&baseSha=<new sha>"
+```
+
+The password `printf` breaks on quotes and backslashes; it is only meant for testing. Delete `cookies.txt` afterwards.
 
 Logging out clears the cookie in that browser only. To end every session, change `SESSION_SECRET`.

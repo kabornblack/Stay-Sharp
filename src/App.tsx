@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import EntryCard from './components/EntryCard'
 import ThemeToggle from './components/ThemeToggle'
 import publicContent from './content/entries.json'
@@ -7,6 +7,9 @@ import type { Entry } from './types'
 import { useHashRoute } from './useHashRoute'
 
 const entries = validateEntries(publicContent, 'entries.json')
+
+// Loaded only when asked for, so readers never download the editor.
+const WritePage = lazy(() => import('./write/WritePage'))
 
 // A glob matches nothing when the file is absent, so fresh clones still build.
 // In production DEV is the literal `false`, so the import is removed entirely.
@@ -39,7 +42,7 @@ function usePrivateEntries(): Entry[] | null {
 export default function App() {
   const loadedPrivate = usePrivateEntries()
   const privateEntries = loadedPrivate ?? []
-  const { entryId, visit } = useHashRoute()
+  const { page, entryId, visit } = useHashRoute()
 
   // Public entries win if a private one reuses an id.
   const isPublic = entries.some((entry) => entry.id === entryId)
@@ -50,6 +53,14 @@ export default function App() {
     // replaceState fixes the address without adding history or firing hashchange.
     if (unknownId) history.replaceState(null, '', '#/')
   }, [unknownId, visit])
+
+  if (page === 'write') {
+    return (
+      <Suspense fallback={<p className="page">Loading the editor…</p>}>
+        <WritePage />
+      </Suspense>
+    )
+  }
 
   return (
     <div className="page">

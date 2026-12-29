@@ -1,6 +1,6 @@
 // The same rules the site build uses. Node strips the types on import.
 import { checkEntries } from '../../src/content/schema.ts'
-import { HttpError } from './errors.js'
+import { CHANGED, HttpError } from './errors.js'
 
 export function createEntries(scopes, github) {
   function fileFor(scope) {
@@ -28,33 +28,40 @@ export function createEntries(scopes, github) {
   }
 
   /** Read, change in memory, validate everything, then write with the sha that was read. */
-  async function mutate(file, change) {
+  async function mutate(file, baseSha, change) {
+    if (typeof baseSha !== 'string' || baseSha === '') {
+      throw new HttpError(400, 'baseSha is required: send the sha returned by GET /api/entries.')
+    }
     const current = await load(file)
+    // The caller edited an older copy. Refuse rather than overwrite what they have not seen.
+    if (baseSha !== current.sha) throw new HttpError(409, CHANGED)
     const { entries, verb, title } = change(current.entries)
 
     const { errors } = checkEntries(entries, file.name)
     if (errors.length > 0) throw new HttpError(400, errors.join('\n'))
 
     const text = `${JSON.stringify(entries, null, 2)}\n`
-    if (text === current.text) return { commit: null }
+    if (text === current.text) return { commit: null, sha: current.sha }
 
     const message = `content: ${verb} "${title.replace(/\s+/g, ' ').trim()}"`
-    return { commit: await github.write(file, text, current.sha, message) }
+    return github.write(file, text, current.sha, message)
   }
 
   return {
     async list(scope) {
-      return (await load(fileFor(scope))).entries
+      const { entries, sha } = await load(fileFor(scope))
+      return { entries, sha }
     },
 
-    async save(scope, entry) {
+    async save(scope, body) {
       const file = fileFor(scope)
+      const entry = body?.entry
       if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
-        throw new HttpError(400, 'The request body must be one entry object.')
+        throw new HttpError(400, 'The request body must be { "entry": {...}, "baseSha": "..." }.')
       }
 
       let created = false
-      const result = await mutate(file, (entries) => {
+      const result = await mutate(file, body.baseSha, (entries) => {
         const index = entries.findIndex((existing) => existing?.id === entry.id)
         created = index === -1
         return {
@@ -67,8 +74,8 @@ export function createEntries(scopes, github) {
       return { created, ...result }
     },
 
-    remove(scope, id) {
-      return mutate(fileFor(scope), (entries) => {
+    remove(scope, id, baseSha) {
+      return mutate(fileFor(scope), baseSha, (entries) => {
         const found = entries.find((entry) => entry?.id === id)
         if (!found) throw new HttpError(404, 'No entry with that id.')
         return {

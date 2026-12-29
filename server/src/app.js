@@ -57,7 +57,7 @@ export function createApp(config) {
   app.use('/api/entries', auth.requireSession)
 
   app.get('/api/entries', async (req, res) => {
-    res.json({ entries: await entries.list(req.query.scope) })
+    res.json(await entries.list(req.query.scope))
   })
 
   app.post('/api/entries', json, async (req, res) => {
@@ -65,8 +65,9 @@ export function createApp(config) {
     res.status(result.created ? 201 : 200).json(result)
   })
 
-  app.delete('/api/entries/:id', async (req, res) => {
-    res.json(await entries.remove(req.query.scope, req.params.id))
+  app.delete('/api/entries/:id', json, async (req, res) => {
+    const baseSha = req.query.baseSha ?? req.body?.baseSha
+    res.json(await entries.remove(req.query.scope, req.params.id, baseSha))
   })
 
   app.use((req, res) => res.status(404).json({ error: 'Not found.' }))

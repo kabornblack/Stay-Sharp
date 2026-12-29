@@ -1,4 +1,4 @@
-import { HttpError } from './errors.js'
+import { CHANGED, HttpError } from './errors.js'
 
 const API = 'https://api.github.com'
 
@@ -58,10 +58,11 @@ export function createGitHub(token) {
         }),
       })
       if (response.status === 409) {
-        throw new HttpError(409, 'The file changed on GitHub. Reload and try again.')
+        throw new HttpError(409, CHANGED)
       }
       if (!response.ok) await fail('write', response)
-      return (await response.json()).commit.sha
+      const { commit, content } = await response.json()
+      return { commit: commit.sha, sha: content.sha }
     },
   }
 }

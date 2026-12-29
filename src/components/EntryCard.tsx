@@ -8,10 +8,12 @@ type Props = {
   idPrefix?: string
   /** Set while the URL hash points here; a new value opens and scrolls to the card. */
   arrival: number | null
+  /** Start expanded. The editor preview uses this. */
+  defaultOpen?: boolean
 }
 
-export default function EntryCard({ entry, idPrefix = '', arrival }: Props) {
-  const [open, setOpen] = useState(false)
+export default function EntryCard({ entry, idPrefix = '', arrival, defaultOpen = false }: Props) {
+  const [open, setOpen] = useState(defaultOpen)
   const [handledArrival, setHandledArrival] = useState<number | null>(null)
   const card = useRef<HTMLElement>(null)
   const id = idPrefix + entry.id
