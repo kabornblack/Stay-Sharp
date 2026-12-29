@@ -1,0 +1,310 @@
+/* ---------- Theme tokens ---------- */
+:root {
+  color-scheme: light;
+  --color-bg: #f5f0e6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8f5ee;
+  --color-border: #e0d8c8;
+  --color-text: #1a1a18;
+  --color-text-muted: #6b655c;
+  --color-accent: #8f5e1d; /* text-safe amber */
+  --color-accent-bright: #d9932f; /* non-text only */
+  --color-warning: #9f3a2c;
+  --color-tip-bg: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface));
+  --color-warning-bg: color-mix(in srgb, var(--color-warning) 7%, var(--color-surface));
+  /* Knit stitch cell. Ink #6B5B43 at 0.16; "#" must stay encoded as %23. */
+  --knit-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%3E%3Cpath%20d='M0%200%20C%202%206,%205%2011,%208%2016%20C%2011%2011,%2014%206,%2016%200'%20fill='none'%20stroke='%236B5B43'%20stroke-opacity='0.08'%20stroke-width='1.5'%20stroke-linecap='round'/%3E%3C/svg%3E");
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #14181f;
+  --color-surface: #1c222b;
+  --color-surface-muted: #232a35;
+  --color-border: #2e3744;
+  --color-text: #f2efe9;
+  --color-text-muted: #9ba4b2;
+  --color-accent: #e8a33d;
+  --color-accent-bright: #e8a33d;
+  --color-warning: #d4705c;
+  /* Ink #C8D4E4 at 0.07 */
+  --color-warning-bg: color-mix(in srgb, var(--color-warning) 4%, var(--color-surface)); /* lighter for label contrast */
+  --knit-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%3E%3Cpath%20d='M0%200%20C%202%206,%205%2011,%208%2016%20C%2011%2011,%2014%206,%2016%200'%20fill='none'%20stroke='%23C8D4E4'%20stroke-opacity='0.07'%20stroke-width='1.5'%20stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  background-image: var(--knit-image);
+  background-repeat: repeat;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+blockquote {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+/* ---------- Layout ---------- */
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 5rem;
+}
+
+.page-header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.page-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+h1,
+.private-section h2 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 6vw, 2.4rem);
+}
+
+.page-intro,
+.private-note {
+  margin-top: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.theme-toggle {
+  padding: 0.35rem 0.85rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  font-size: 0.875rem;
+}
+
+.card-list {
+  display: grid;
+  gap: 1rem;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  scroll-margin-top: 1rem;
+}
+
+.card-heading {
+  font: inherit;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.15rem 1.25rem;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-m);
+  text-align: left;
+}
+
+.card-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.card-summary {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.chevron {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--color-accent-bright);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card-header[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chevron {
+    transition: transform 150ms ease;
+  }
+}
+
+.card-panel {
+  padding: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---------- Blocks ---------- */
+.block + .block {
+  margin-top: 1.15rem;
+}
+
+ul.block,
+ol.block {
+  padding-left: 1.35rem;
+}
+
+.block li + li {
+  margin-top: 0.4rem;
+}
+
+.block li::marker {
+  color: var(--color-accent);
+}
+
+.notes {
+  padding: 0.85rem 1rem;
+  background: var(--color-surface-muted);
+  border-left: 3px solid var(--color-accent-bright);
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.callout {
+  padding: 0.85rem 1rem;
+  border: 1px solid;
+  border-radius: var(--radius-s);
+}
+
+.callout-tip {
+  background: var(--color-tip-bg);
+  border-color: var(--color-accent);
+}
+
+.callout-warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning);
+}
+
+.callout-label {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.callout-tip .callout-label {
+  color: var(--color-accent);
+}
+
+.callout-warning .callout-label {
+  color: var(--color-warning);
+}
+
+.quote {
+  padding: 0.25rem 1rem;
+  border-left: 3px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+}
+
+.quote figcaption {
+  margin-top: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Card meta ---------- */
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.tag {
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+.updated {
+  margin-left: auto;
+}
+
+/* ---------- Private section (dev only) ---------- */
+.private-section {
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 2px dashed var(--color-border);
+}
+
+.private-section h2 {
+  font-size: 1.4rem;
+}
+
+.private-section .card-list {
+  margin-top: 1.25rem;
+}
+
+.private-section .card {
+  border-style: dashed;
+}

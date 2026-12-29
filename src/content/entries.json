@@ -1,0 +1,97 @@
+[
+  {
+    "id": "one-sentence-first",
+    "title": "Say it in one sentence first",
+    "summary": "If the point will not fit in a sentence, the talk is not ready yet.",
+    "tags": [
+      "clarity",
+      "preparation"
+    ],
+    "updated": "2026-12-29",
+    "blocks": [
+      {
+        "type": "bullets",
+        "items": [
+          "Name who is listening and what should change for them.",
+          "Use a verb that commits you: \"stop\", \"choose\", \"try\".",
+          "Read it aloud. If you stumble, simplify it.",
+          "Cut any section that does not support the sentence."
+        ]
+      },
+      {
+        "type": "notes",
+        "text": "I used to build slides before I knew what I was arguing. The slides looked busy and the message stayed vague. Writing the single sentence first fixes the order."
+      }
+    ]
+  },
+  {
+    "id": "pauses-do-work",
+    "title": "Let the pause do some work",
+    "summary": "Silence feels long to the speaker and useful to the listener.",
+    "tags": [
+      "delivery"
+    ],
+    "updated": "2026-12-29",
+    "blocks": [
+      {
+        "type": "bullets",
+        "items": [
+          "Pause before an important line so people look up.",
+          "Pause after it so they can absorb it.",
+          "Take one full breath between major sections."
+        ]
+      },
+      {
+        "type": "quote",
+        "text": "The room needs a moment to catch up with you. Give it one.",
+        "source": "Placeholder note to self"
+      },
+      {
+        "type": "notes",
+        "text": "Filler words usually show up where a pause wants to be. Trying to ban \"um\" rarely helps me; planning where to stop does."
+      }
+    ]
+  },
+  {
+    "id": "open-with-the-problem",
+    "title": "Open with the problem, not your biography",
+    "summary": "A simple four-step opening that earns attention early.",
+    "tags": [
+      "structure",
+      "openings"
+    ],
+    "updated": "2026-12-29",
+    "blocks": [
+      {
+        "type": "bullets",
+        "items": [
+          "Skip the agenda slide for short talks.",
+          "Introduce yourself after the listener has a reason to care."
+        ]
+      },
+      {
+        "type": "numbered",
+        "items": [
+          "Describe a moment the audience has lived through.",
+          "State what it costs them.",
+          "Say what you think would help.",
+          "Tell them what you will cover to show it."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "tip",
+        "text": "Memorise only your first two sentences. A steady start carries you into the rest."
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "text": "Do not open with an apology about nerves or time. It tells people to expect less."
+      },
+      {
+        "type": "notes",
+        "text": "People decide quickly whether a talk concerns them. Starting with a situation they recognise answers that before anything else does."
+      }
+    ]
+  }
+]
