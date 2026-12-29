@@ -1,5 +1,26 @@
 [
   {
+    "id": "curl-test-entry",
+    "title": "Curl test entry",
+    "summary": "Temporary entry from the API test.",
+    "tags": [
+      "test"
+    ],
+    "updated": "2026-12-29",
+    "blocks": [
+      {
+        "type": "bullets",
+        "items": [
+          "Created by curl."
+        ]
+      },
+      {
+        "type": "notes",
+        "text": "Safe to delete."
+      }
+    ]
+  },
+  {
     "id": "one-sentence-first",
     "title": "Say it in one sentence first",
     "summary": "If the point will not fit in a sentence, the talk is not ready yet.",
