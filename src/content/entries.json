@@ -1,30 +1,5 @@
 [
   {
-    "id": "one-sentence-first",
-    "title": "Say it in one sentence first",
-    "summary": "If the point will not fit in a sentence, the talk is not ready yet.",
-    "tags": [
-      "clarity",
-      "preparation"
-    ],
-    "updated": "2026-12-29",
-    "blocks": [
-      {
-        "type": "bullets",
-        "items": [
-          "Name who is listening and what should change for them.",
-          "Use a verb that commits you: \"stop\", \"choose\", \"try\".",
-          "Read it aloud. If you stumble, simplify it.",
-          "Cut any section that does not support the sentence."
-        ]
-      },
-      {
-        "type": "notes",
-        "text": "I used to build slides before I knew what I was arguing. The slides looked busy and the message stayed vague. Writing the single sentence first fixes the order."
-      }
-    ]
-  },
-  {
     "id": "pauses-do-work",
     "title": "Let the pause do some work",
     "summary": "Silence feels long to the speaker and useful to the listener.",
