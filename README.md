@@ -39,7 +39,7 @@ Unsaved work is kept in the browser's `localStorage` until it is saved or discar
 
 ## Live entries
 
-The public page shows the entries built into it straight away, then asks `GET /api/public/entries` once and updates the list if it differs, so a save or delete shows without waiting for a rebuild. If the API is unset, asleep, down or returns something invalid, the built-in entries stay. It needs the same `VITE_API_URL` and `ALLOWED_ORIGINS` settings as the editor, and `CONTENT_BRANCH` on the API should be the branch the site is built from.
+The public page shows the entries built into it straight away, then asks `GET /api/public/entries` (on load, and again when the tab returns to the foreground, at most every 30 seconds unless an editor tab in the same browser saved or deleted) and updates the list if it differs, so a save or delete shows without waiting for a rebuild. If the API is unset, asleep, down or returns something invalid, the built-in entries stay. It needs the same `VITE_API_URL` and `ALLOWED_ORIGINS` settings as the editor, and `CONTENT_BRANCH` on the API should be the branch the site is built from.
 
 ## Editing content
 

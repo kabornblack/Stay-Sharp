@@ -1,17 +1,32 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { api, apiConfigured } from './api'
+import { api, apiConfigured, CHANGES_CHANNEL } from './api'
 import { checkEntries } from './content/schema'
 import { holdPosition } from './holdPosition'
 import type { Entry } from './types'
 
 const TIMEOUT_MS = 10_000
 
-// One request per page load, however often the hook runs.
-let request: Promise<Entry[] | null> | undefined
+// The server caches for this long, so asking sooner would mostly repeat the answer.
+const CACHE_WINDOW_MS = 30_000
 
-/** Null means "keep what is on screen": no answer, or one that cannot be trusted. */
-function fetchLive(): Promise<Entry[] | null> {
-  request ??= api
+let inFlight: Promise<Entry[] | null> | null = null
+let startedAt = -Infinity
+let changedAt = -Infinity
+
+// An editor tab in this browser saved or deleted: do not wait out the window.
+if (apiConfigured) {
+  new BroadcastChannel(CHANGES_CHANNEL).onmessage = () => (changedAt = Date.now())
+}
+
+/**
+ * Joins the request in flight, or starts one. Returns null when the last one is
+ * recent enough. A result of null means "keep what is on screen".
+ */
+function refresh(): Promise<Entry[] | null> | null {
+  if (inFlight) return inFlight
+  if (Date.now() - startedAt < CACHE_WINDOW_MS && changedAt < startedAt) return null
+  startedAt = Date.now()
+  inFlight = api
     .publicEntries(TIMEOUT_MS)
     .then((data) => {
       const { entries, errors } = checkEntries(data.entries, 'live entries')
@@ -23,38 +38,54 @@ function fetchLive(): Promise<Entry[] | null> {
       console.warn(`Live entries not loaded: ${error.message}`)
       return null
     })
-  return request
+    .finally(() => (inFlight = null))
+  return inFlight
 }
 
-/** Starts with the built-in entries and swaps in newer ones if they arrive. */
+/**
+ * Starts with the built-in entries and swaps in newer ones if they arrive, on load
+ * and whenever the tab comes back to the foreground.
+ */
 export function useLiveEntries(baked: Entry[], enabled: boolean) {
   const [state, setState] = useState({
     entries: baked,
-    /** No newer list is still on its way. */
+    /** The first newer list is no longer on its way. */
     settled: !apiConfigured,
-    /** The reader had scrolled or opened something before the list changed. */
+    /** The reader had scrolled or opened something, or this was a later refresh. */
     interrupted: false,
   })
+  const shown = useRef(baked)
   const restore = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     if (!enabled || !apiConfigured) return
-    let cancelled = false
-    void fetchLive().then((live) => {
-      if (cancelled) return
-      if (live === null || JSON.stringify(live) === JSON.stringify(baked)) {
-        setState((previous) => ({ ...previous, settled: true }))
-        return
-      }
-      const interrupted =
-        scrollY > 0 || document.querySelector('.card-header[aria-expanded="true"]') !== null
-      restore.current = holdPosition()
-      setState({ entries: live, settled: true, interrupted })
-    })
-    return () => {
-      cancelled = true
+
+    function revalidate() {
+      void refresh()?.then((live) => {
+        if (live === null || JSON.stringify(live) === JSON.stringify(shown.current)) {
+          setState((previous) => ({ ...previous, settled: true }))
+          return
+        }
+        const busy =
+          scrollY > 0 || document.querySelector('.card-header[aria-expanded="true"]') !== null
+        shown.current = live
+        restore.current = holdPosition()
+        setState((previous) => ({
+          entries: live,
+          settled: true,
+          interrupted: previous.settled || busy,
+        }))
+      })
     }
-  }, [baked, enabled])
+
+    function onVisibilityChange() {
+      if (document.visibilityState === 'visible') revalidate()
+    }
+
+    revalidate()
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [enabled])
 
   useLayoutEffect(() => {
     restore.current?.()

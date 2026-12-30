@@ -46,6 +46,17 @@ async function request<T>(path: string, { method, body, timeout = 60_000 }: Opti
 
 const query = (params: Record<string, string>) => `?${new URLSearchParams(params)}`
 
+/** Tells the other tabs of this browser that the content may have changed. */
+export const CHANGES_CHANNEL = 'content-changed'
+
+// Announced on failure too: an unanswered write may still have happened.
+const announced = <T,>(write: Promise<T>) =>
+  write.finally(() => {
+    const channel = new BroadcastChannel(CHANGES_CHANNEL)
+    channel.postMessage(null)
+    channel.close()
+  })
+
 export const api = {
   /** Unchecked: the caller validates what comes back. */
   publicEntries: (timeout: number) =>
@@ -56,14 +67,18 @@ export const api = {
   logout: () => request('/api/logout', { method: 'POST' }),
   list: (scope: Scope) => request<EntryFile>(`/api/entries${query({ scope })}`),
   save: (scope: Scope, entry: Entry, baseSha: string) =>
-    request<WriteResult>(`/api/entries${query({ scope })}`, {
-      method: 'POST',
-      body: { entry, baseSha },
-    }),
+    announced(
+      request<WriteResult>(`/api/entries${query({ scope })}`, {
+        method: 'POST',
+        body: { entry, baseSha },
+      }),
+    ),
   remove: (scope: Scope, id: string, baseSha: string) =>
-    request<WriteResult>(`/api/entries/${encodeURIComponent(id)}${query({ scope, baseSha })}`, {
-      method: 'DELETE',
-    }),
+    announced(
+      request<WriteResult>(`/api/entries/${encodeURIComponent(id)}${query({ scope, baseSha })}`, {
+        method: 'DELETE',
+      }),
+    ),
 }
 
 const WAKE_LIMIT_MS = 150_000
