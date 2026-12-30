@@ -60,6 +60,18 @@ export function createGitHub(token) {
       if (response.status === 409) {
         throw new HttpError(409, CHANGED)
       }
+      // A 403 here is nearly always a token without write access. GitHub also uses
+      // 403 for rate limits, which keep the general message.
+      const rateLimited =
+        response.headers.get('retry-after') !== null ||
+        response.headers.get('x-ratelimit-remaining') === '0'
+      if (response.status === 403 && !rateLimited) {
+        console.error(`GitHub write refused: 403, no write access to ${file.repo}`)
+        throw new HttpError(
+          502,
+          `The GitHub token does not have write access to ${file.repo}. Give it "Contents: Read and write" on that repository.`,
+        )
+      }
       if (!response.ok) await fail('write', response)
       const { commit, content } = await response.json()
       return { commit: commit.sha, sha: content.sha }
