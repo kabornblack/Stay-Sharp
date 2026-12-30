@@ -4,6 +4,7 @@ import { createAuth } from './auth.js'
 import { createEntries } from './entries.js'
 import { HttpError } from './errors.js'
 import { createGitHub } from './github.js'
+import { rateLimit } from './rate-limit.js'
 
 export function createApp(config) {
   const app = express()
@@ -45,6 +46,11 @@ export function createApp(config) {
   })
 
   app.get('/api/health', (req, res) => res.json({ ok: true }))
+
+  // For the public page: no session, and nothing in the request chooses what is read.
+  app.get('/api/public/entries', rateLimit(120, 60_000), async (req, res) => {
+    res.json({ entries: await entries.published() })
+  })
 
   app.use(cookieParser())
   const json = express.json({ limit: '256kb' })

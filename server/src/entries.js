@@ -2,6 +2,8 @@
 import { checkEntries } from '../../src/content/schema.ts'
 import { CHANGED, HttpError } from './errors.js'
 
+const PUBLIC_CACHE_MS = 30_000
+
 export function createEntries(scopes, github) {
   function fileFor(scope) {
     if (scope !== 'public' && scope !== 'private') {
@@ -47,7 +49,36 @@ export function createEntries(scopes, github) {
     return github.write(file, text, current.sha, message)
   }
 
+  // The unauthenticated read. Holding the promise, not the value, means a burst
+  // of visitors shares one GitHub call. A failure is held just as long.
+  let cache = null
+
+  /** The entries the site build would keep: invalid ones are logged and dropped. */
+  async function readPublished() {
+    const { entries } = await load(scopes.public)
+    const result = checkEntries(entries, scopes.public.name)
+    result.errors.forEach((message) => console.error(message))
+    return result.entries
+  }
+
+  /** A public write makes the cache stale at once, even if its outcome is unknown. */
+  async function write(file, baseSha, change) {
+    try {
+      return await mutate(file, baseSha, change)
+    } finally {
+      if (file === scopes.public) cache = null
+    }
+  }
+
   return {
+    // Takes no arguments on purpose: there is no way to ask it for another scope.
+    published() {
+      if (!cache || Date.now() >= cache.expires) {
+        cache = { expires: Date.now() + PUBLIC_CACHE_MS, entries: readPublished() }
+      }
+      return cache.entries
+    },
+
     async list(scope) {
       const { entries, sha } = await load(fileFor(scope))
       return { entries, sha }
@@ -61,7 +92,7 @@ export function createEntries(scopes, github) {
       }
 
       let created = false
-      const result = await mutate(file, body.baseSha, (entries) => {
+      const result = await write(file, body.baseSha, (entries) => {
         const index = entries.findIndex((existing) => existing?.id === entry.id)
         created = index === -1
         return {
@@ -75,7 +106,7 @@ export function createEntries(scopes, github) {
     },
 
     remove(scope, id, baseSha) {
-      return mutate(fileFor(scope), baseSha, (entries) => {
+      return write(fileFor(scope), baseSha, (entries) => {
         const found = entries.find((entry) => entry?.id === id)
         if (!found) throw new HttpError(404, 'No entry with that id.')
         return {

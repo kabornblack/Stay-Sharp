@@ -37,6 +37,10 @@ The session is an HttpOnly cookie. If the site and the API are on different doma
 
 Unsaved work is kept in the browser's `localStorage` until it is saved or discarded.
 
+## Live entries
+
+The public page shows the entries built into it straight away, then asks `GET /api/public/entries` once and updates the list if it differs, so a save or delete shows without waiting for a rebuild. If the API is unset, asleep, down or returns something invalid, the built-in entries stay. It needs the same `VITE_API_URL` and `ALLOWED_ORIGINS` settings as the editor, and `CONTENT_BRANCH` on the API should be the branch the site is built from.
+
 ## Editing content
 
 Public entries live in `src/content/entries.json`. The shape is defined in `src/types.ts` and checked by `src/content/schema.ts`. Give each entry a unique kebab-case `id`.

@@ -5,8 +5,10 @@ import publicContent from './content/entries.json'
 import { validateEntries } from './content/schema'
 import type { Entry } from './types'
 import { useHashRoute } from './useHashRoute'
+import { useLiveEntries } from './useLiveEntries'
 
-const entries = validateEntries(publicContent, 'entries.json')
+const bakedEntries = validateEntries(publicContent, 'entries.json')
+const bakedIds = new Set(bakedEntries.map((entry) => entry.id))
 
 // Loaded only when asked for, so readers never download the editor.
 const WritePage = lazy(() => import('./write/WritePage'))
@@ -43,11 +45,19 @@ export default function App() {
   const loadedPrivate = usePrivateEntries()
   const privateEntries = loadedPrivate ?? []
   const { page, entryId, visit } = useHashRoute()
+  const { entries, settled, interrupted } = useLiveEntries(bakedEntries, page === 'list')
+
+  // A linked entry that only arrives with the live list opens and scrolls to
+  // itself, unless the reader has moved on in the meantime.
+  const arrivalFor = (id: string) =>
+    id === entryId && (bakedIds.has(id) || !interrupted || visit > 0) ? visit : null
 
   // Public entries win if a private one reuses an id.
   const isPublic = entries.some((entry) => entry.id === entryId)
   const isPrivate = !isPublic && privateEntries.some((entry) => entry.id === entryId)
-  const unknownId = entryId !== null && loadedPrivate !== null && !isPublic && !isPrivate
+  // Not unknown until the live list has had its chance to include it.
+  const unknownId =
+    entryId !== null && settled && loadedPrivate !== null && !isPublic && !isPrivate
 
   useEffect(() => {
     // replaceState fixes the address without adding history or firing hashchange.
@@ -75,15 +85,15 @@ export default function App() {
       </header>
 
       <main>
-        <div className="card-list">
-          {entries.map((entry) => (
-            <EntryCard
-              key={entry.id}
-              entry={entry}
-              arrival={entry.id === entryId ? visit : null}
-            />
-          ))}
-        </div>
+        {entries.length === 0 ? (
+          <p className="empty">There is nothing here yet.</p>
+        ) : (
+          <div className="card-list">
+            {entries.map((entry) => (
+              <EntryCard key={entry.id} entry={entry} arrival={arrivalFor(entry.id)} />
+            ))}
+          </div>
+        )}
 
         {import.meta.env.DEV && privateEntries.length > 0 && (
           <section className="private-section" aria-labelledby="private-heading">

@@ -47,6 +47,9 @@ async function request<T>(path: string, { method, body, timeout = 60_000 }: Opti
 const query = (params: Record<string, string>) => `?${new URLSearchParams(params)}`
 
 export const api = {
+  /** Unchecked: the caller validates what comes back. */
+  publicEntries: (timeout: number) =>
+    request<{ entries?: unknown }>('/api/public/entries', { timeout }),
   health: (timeout: number) => request<{ ok: true }>('/api/health', { timeout }),
   me: () => request<{ authenticated: boolean }>('/api/me'),
   login: (password: string) => request('/api/login', { method: 'POST', body: { password } }),
